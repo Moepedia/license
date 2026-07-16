@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+body {
+  background-color: #0b0f14;
+  background-image:
+    radial-gradient(circle at 1px 1px, #1a2432 1px, transparent 0);
+  background-size: 22px 22px;
+  color: #e7edf5;
+  font-family: "Inter", ui-sans-serif, system-ui;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Signature element: perforated "keycard" edge, like a punch ticket */
+.keycard {
+  position: relative;
+  background: linear-gradient(180deg, #121821, #0e131b);
+  border: 1px solid #243040;
+  border-radius: 14px;
+}
+.keycard::before,
+.keycard::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: #0b0f14;
+  border: 1px solid #243040;
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+.keycard::before { left: -9px; }
+.keycard::after { right: -9px; }
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.status-dot.live {
+  background: #4fd1a5;
+  box-shadow: 0 0 0 3px rgba(79, 209, 165, 0.15);
+}
+.status-dot.warn {
+  background: #f2b84b;
+  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.15);
+}
+.status-dot.dead {
+  background: #f2696b;
+  box-shadow: 0 0 0 3px rgba(242, 105, 107, 0.15);
+}

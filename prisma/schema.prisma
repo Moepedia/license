@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model ApiKey {
+  id         String   @id @default(cuid())
+  value      String   @unique // e.g. REXNH-KEY-XXXXXXXX
+  note       String? // internal label, e.g. "sold to user123"
+  enabled    Boolean  @default(true)
+  maxDevices Int? // null = unlimited
+  expiresAt  DateTime? // null = never expires
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  devices    Device[]
+}
+
+model Device {
+  id         String   @id @default(cuid())
+  apiKeyId   String
+  apiKey     ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  deviceId   String // UUID generated & stored client-side by the Lua script
+  label      String? // optional friendly name, e.g. detected from user-agent
+  blocked    Boolean  @default(false)
+  firstSeen  DateTime @default(now())
+  lastSeen   DateTime @default(now())
+  checkCount Int      @default(0)
+
+  @@unique([apiKeyId, deviceId])
+}
