@@ -20,7 +20,7 @@ export async function GET(request) {
     // ==========================================
     // BLOKIR JIKA FILE KURANG DARI 20 BYTES
     // ==========================================
-    if (buffer.length < 80) {
+    if (buffer.length < 1000) {
       console.log(`[Ditolak] File diabaikan karena ukurannya hanya ${buffer.length} bytes.`);
       return NextResponse.json({ error: "File ditolak: Ukuran kurang dari 20 bytes" }, { status: 400 });
     }
