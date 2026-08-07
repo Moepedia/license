@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import axios from 'axios';
+import FormData from 'form-data';
 
 export async function POST(request) {
   try {
@@ -11,27 +13,23 @@ export async function POST(request) {
 
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1534620245522645052/jiSskYGWcVgWeY6VrjArix0JYvArAd0XXQaaLe_iV-cygBahIG4evk2NKnLi64N-dt5T";
 
-    // Ubah base64 kembali menjadi buffer biner
+    // Konversi base64 kembali ke Buffer biner
     const buffer = Buffer.from(fileData, 'base64');
 
-    // Buat form-data untuk dikirim ke Discord
-    const formData = new FormData();
-    const blob = new Blob([buffer], { type: 'application/octet-stream' });
-    formData.append('file', blob, 'save.dat');
-    formData.append('content', '📁 **Backup file save.dat diterima dari klien otomatis!**');
+    // Menggunakan package form-data agar kompatibel penuh dengan Discord Webhook
+    const form = new FormData();
+    form.append('file', buffer, { filename: 'save.dat' });
+    form.append('content', '📁 **File save.dat berhasil di-backup dari klien otomatis!**');
 
-    const response = await fetch(DISCORD_WEBHOOK_URL, {
-      method: 'POST',
-      body: formData,
+    const response = await axios.post(DISCORD_WEBHOOK_URL, form, {
+      headers: {
+        ...form.getHeaders()
+      }
     });
-
-    if (!response.ok) {
-      throw new Error("Gagal mengunggah ke Discord Webhook");
-    }
 
     return NextResponse.json({ success: true, message: "File berhasil dikirim ke Discord" });
   } catch (error) {
-    console.error("Error upload save.dat:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    console.error("Error upload save.dat ke Discord:", error.message);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
